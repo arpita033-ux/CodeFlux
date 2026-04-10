@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinel-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../backend:/app/backend
+      - ./database:/app/database
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./temp:/app/temp
+    environment:
+      - DATABASE_PATH=/app/database/sentinel_x_omega.db
+      - MODELS_DIR=/app/models
+      - LOG_FILE=/app/logs/sentinel_x_omega.log
+      - TEMP_DIR=/app/temp
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+      - OFFLINE_MODE=true
+      - DISABLE_DOWNLOADS=true
+      - BLOCK_NETWORK_CALLS=true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - sentinel-network
+
+networks:
+  sentinel-network:
+    driver: bridge
